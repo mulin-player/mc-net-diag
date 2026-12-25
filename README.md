@@ -53,9 +53,11 @@ GitHub：https://github.com/mulin-player/mc-net-diag
 
 ### 下载 exe（给朋友最省事）
 
-1. 从 [GitHub Releases](https://github.com/mulin-player/mc-net-diag/releases) 下载最新的 `联机诊断.exe`，双击运行。
-2. 浏览器会自动打开界面（只监听本机 127.0.0.1）。
+1. 从 [GitHub Releases](https://github.com/mulin-player/mc-net-diag/releases) 下载最新的单文件 `mc-net-diag-v0.2.0.exe`，或下载便携 ZIP 后解压出 `联机诊断.exe`。
+2. 双击运行，浏览器会自动打开界面（只监听本机 127.0.0.1）。
 3. 关掉浏览器标签页不会退出服务；关闭命令行窗口，或点界面右上角的 **×**，退出本地服务。
+
+> GitHub Release 的单文件资源使用 ASCII 文件名 `mc-net-diag-v0.2.0.exe`，便携 ZIP 内保留 `联机诊断.exe`；它们是同一个程序。
 
 如果提示临时目录不可写，发布包里同时提供的 `run-exe.bat` + `MCNetDiag.exe` 是备用启动方式。它们和 `联机诊断.exe` 是同一个程序。
 
