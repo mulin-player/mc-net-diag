@@ -1,0 +1,25 @@
+# local runtime data
+/data/
+/mc-net-diag-data/
+/docs-shot-data/
+/data-test-*/
+/*.exe
+*.spec
+*.log
+
+# local dev / screenshot / packaging tools
+/.build-deps/
+/.build-venv/
+/.venv/
+/build/
+/dist/
+/.tmp-exe/
+/.edge-profile*/
+/pip-*/
+__pycache__/
+*.pyc
+*.pyo
+
+# OS junk
+.DS_Store
+Thumbs.db

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>联机诊断 · Minecraft 异地联机</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-diag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="7.4"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12h4l2.4-6 5.2 12 2.4-6H21"/>
+  </symbol>
+  <symbol id="i-report" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>
+  </symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.8c.6.5 1 1.2 1 2h5c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/>
+  </symbol>
+  <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path d="M3.5 4v4.5H8M12 7.5v5l3 2"/>
+  </symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.9 2c-.8.6-1.5 1.1-1.5 2.4M12 17h.01"/>
+  </symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>
+  </symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.5 9a14 14 0 0 1 19 0M5.7 12.4a9.5 9.5 0 0 1 12.6 0M9 15.8a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 12h15M13.5 6l6 6-6 6"/>
+  </symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>
+  </symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+  </symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12.5l4.2 4.2L19 7"/>
+  </symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4.5" y="10" width="15" height="10.5" rx="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/>
+  </symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3 2.7 20h18.6L12 3Z"/><path d="M12 9v5M12 17.2h.01"/>
+  </symbol>
+</svg>
+
+<div class="app">
+  <div class="titlebar">
+    <div class="brand-mark">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="5.5" cy="12" r="2.4" stroke="#fff" stroke-width="1.8"/><circle cx="18.5" cy="5.5" r="2.4" stroke="#fff" stroke-width="1.8"/><circle cx="18.5" cy="18.5" r="2.4" stroke="#fff" stroke-width="1.8"/><path d="M7.6 11.1 16.5 6.4M7.6 12.9l8.9 4.7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+    <div class="brand-title">联机诊断</div>
+    <div class="brand-sub">Minecraft 异地联机 · 网络归因</div>
+    <div class="spacer"></div>
+    <div class="tb-pill"><span class="status-dot"></span>本地运行 · 数据不出本机</div>
+    <div class="win-btns"><span>—</span><span>□</span><span data-action="exit" title="退出本地服务">×</span></div>
+  </div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="side-caption">工作台</div>
+      <nav class="nav">
+        <div class="nav-item" data-screen="start"><svg class="icon"><use href="#i-diag"/></svg>开始诊断</div>
+        <div class="nav-item" data-screen="live"><svg class="icon"><use href="#i-pulse"/></svg>实时监测</div>
+        <div class="nav-item" data-screen="report"><svg class="icon"><use href="#i-report"/></svg>对比报告</div>
+        <div class="nav-item" data-screen="advice"><svg class="icon"><use href="#i-bulb"/></svg>建议清单</div>
+        <div class="nav-item" data-screen="history"><svg class="icon"><use href="#i-history"/></svg>历史记录</div>
+      </nav>
+      <div class="side-session">
+        <div class="k">当前会话</div>
+        <div class="v" id="sideSessionTitle">尚未开始</div>
+        <div class="s" id="sideSessionSub">等待创建测试码</div>
+        <div class="bar"><i id="sideSessionBar" style="width:0%"></i></div>
+      </div>
+      <div class="side-bottom">
+        <div class="side-link" data-action="help"><svg class="icon"><use href="#i-help"/></svg>帮助与说明</div>
+        <div class="side-link" data-action="settings"><svg class="icon"><use href="#i-gear"/></svg>设置</div>
+        <div class="side-version">本地版 v0.2 · 数据只保存在本机</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- ============================== START ============================== -->
+      <section class="screen active" id="screen-start">
+        <header class="page-head">
+          <div>
+            <div class="page-title">开始诊断</div>
+            <div class="page-sub">先确认角色，程序会自动识别本机网络与穿透链路，再生成双方可对照的测试码。</div>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-ghost" data-action="import"><svg class="icon"><use href="#i-download"/></svg>导入对方报告</button>
+          </div>
+        </header>
+
+        <section class="role-row">
+          <div class="role-card" data-role="host" id="roleHost">
+            <div class="role-radio"><svg class="icon"><use href="#i-check"/></svg></div>
+            <div>
+              <div class="role-name">我是主机 <span class="pill pill-blue">开服的一方</span></div>
+              <div class="role-desc">Minecraft 服务端 / “对局域网开放”在这台电脑上</div>
+            </div>
+          </div>
+          <div class="role-card" data-role="friend" id="roleFriend">
+            <div class="role-radio"><svg class="icon"><use href="#i-check"/></svg></div>
+            <div>
+              <div class="role-name">我是朋友 <span class="pill pill-gray">进服的一方</span></div>
+              <div class="role-desc">只测自己到中转节点，随后导入主机报告做对比</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-row">
+          <div class="card info-card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">自动识别</div>
+                <div class="card-sub">来自系统网络接口、frpc.toml / Sakura FRP 日志与公网查询，不需要手动填写 IP</div>
+              </div>
+              <div class="right">
+                <span class="pill pill-green" id="detPill"><span class="status-dot"></span>识别中…</span>
+                <button class="link-btn" id="btnRedetect" data-action="redetect">重新识别</button>
+                <button class="link-btn" data-action="settings">手动修正</button>
+              </div>
+            </div>
+            <div class="info-grid">
+              <div class="info-tile">
+                <div class="tile-label"><svg class="icon"><use href="#i-wifi"/></svg>本机内网 IP</div>
+                <div class="tile-value mono" id="detLocalIp">—</div>
+                <div class="tile-sub" id="detAdapter">等待识别</div>
+              </div>
+              <div class="info-tile">
+                <div class="tile-label">默认网关</div>
+                <div class="tile-value mono" id="detGateway">—</div>
+                <div class="tile-sub">本地网络的出口</div>
+              </div>
+              <div class="info-tile">
+                <div class="tile-label">公网 IP</div>
+                <div class="tile-value mono" id="detPublicIp">—</div>
+                <div class="tile-sub">自动查询</div>
+              </div>
+              <div class="info-tile">
+                <div class="tile-label">本机 DNS</div>
+                <div class="tile-value mono" id="detDns">—</div>
+                <div class="tile-sub">系统网卡设置</div>
+              </div>
+              <div class="info-tile">
+                <div class="tile-label" id="detGamePortLabel">游戏端口</div>
+                <div class="tile-value mono" id="detGamePort">—</div>
+                <div class="tile-sub" id="detGamePortSub">TCP</div>
+              </div>
+              <div class="info-tile">
+                <div class="tile-label">穿透配置</div>
+                <div class="tile-value" id="detFrpc">—</div>
+                <div class="tile-sub" id="detFrpcSub">未检测到 frpc.toml</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card link-card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">穿透链路</div>
+                <div class="card-sub" id="flowSub">主机 → 中转节点 → 朋友</div>
+              </div>
+              <div class="right"><span class="pill pill-gray" id="flowPill"><span class="status-dot gray"></span>待配置</span></div>
+            </div>
+            <div class="flow">
+              <div class="flow-node">
+                <span class="flow-dot" id="flowSelfDot"></span>
+                <div>
+                  <div class="flow-name" id="flowSelfName">本机</div>
+                  <div class="flow-sub mono" id="flowSelfSub">等待识别</div>
+                </div>
+                <span class="pill pill-gray" id="flowSelfPill">本机</span>
+              </div>
+              <div class="flow-line"></div>
+              <div class="flow-node">
+                <span class="flow-dot" id="flowNodeDot"></span>
+                <div>
+                  <div class="flow-name" id="flowNodeName">中转节点</div>
+                  <div class="flow-sub mono" id="flowNodeSub">尚未配置</div>
+                </div>
+                <span class="pill pill-gray" id="flowNodePill">待配置</span>
+              </div>
+              <div class="flow-line"></div>
+              <div class="flow-node">
+                <span class="flow-dot" id="flowPeerDot"></span>
+                <div>
+                  <div class="flow-name" id="flowPeerName">朋友</div>
+                  <div class="flow-sub" id="flowPeerSub">等待加入</div>
+                </div>
+                <span class="pill pill-gray" id="flowPeerPill">待连接</span>
+              </div>
+            </div>
+            <div class="flow-note"><svg class="icon"><use href="#i-lock"/></svg><span id="flowNote">来源：等待识别 · 协议 TCP</span></div>
+          </div>
+        </section>
+
+        <section class="card plan-card">
+          <div class="plan-left">
+            <div class="card-title">测试计划</div>
+            <div class="plan-meta" id="planMeta">5 分钟 · 每秒采样 · 3 个 ping 目标 + 1 个 TCP 端口</div>
+            <div class="chip-row" id="planChips"></div>
+            <div class="code-area" id="codeArea"></div>
+          </div>
+          <div class="plan-actions">
+            <button class="btn btn-ghost" id="btnStart" data-action="start">开始测量</button>
+            <button class="btn btn-primary" id="btnGenerate" data-action="generate"><svg class="icon"><use href="#i-arrow"/></svg>生成测试码</button>
+          </div>
+        </section>
+
+        <section class="hint-bar">
+          <div class="hint-step"><span class="hint-num">01</span>生成测试码</div>
+          <span class="hint-arrow">→</span>
+          <div class="hint-step"><span class="hint-num">02</span>朋友打开同一程序，粘贴测试码</div>
+          <span class="hint-arrow">→</span>
+          <div class="hint-step"><span class="hint-num">03</span>两边同时开始</div>
+          <div class="hint-tail">报告自动叠加 · 按同一时间轴对比</div>
+        </section>
+
+        <div class="page-note"><svg class="icon"><use href="#i-lock"/></svg>所有测试数据只保存在本机；测试码只包含节点地址与测量参数，不含账号或令牌。</div>
+      </section>
+
+      <!-- ============================== LIVE ============================== -->
+      <section class="screen" id="screen-live">
+        <header class="page-head">
+          <div>
+            <div class="page-title">实时监测</div>
+            <div class="page-sub" id="liveSub">等待开始测量</div>
+          </div>
+          <div class="head-actions">
+            <span class="pill pill-green" id="liveStatusPill"><span class="status-dot pulse"></span>测量中</span>
+            <span class="timer" id="liveTimer">00:00 / 05:00</span>
+            <button class="btn btn-amber btn-sm" id="btnMark" data-action="mark"><svg class="icon"><use href="#i-alert"/></svg>标记掉线时刻</button>
+            <button class="btn btn-primary" id="btnStop" data-action="stop"><svg class="icon"><use href="#i-report"/></svg>结束并生成报告</button>
+          </div>
+        </header>
+
+        <section class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label"><span class="status-dot"></span><span id="liveGatewayLabel">本机 → 网关</span></div>
+            <div class="stat-value" id="liveGatewayValue">—</div>
+            <div class="stat-foot" id="liveGatewayFoot">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><span class="status-dot"></span><span id="liveRelayLabel">本机 → 中转节点</span></div>
+            <div class="stat-value" id="liveRelayValue">—</div>
+            <div class="stat-foot" id="liveRelayFoot">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" id="liveUploadLabel">主机上传</div>
+            <div class="stat-value" id="liveUploadValue">—</div>
+            <div class="mini-bar"><i id="liveUploadBar" style="width:0%"></i></div>
+            <div class="stat-foot" id="liveUploadFoot">等待采集</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><span class="status-dot"></span><span id="liveServerLabel">服务端日志</span></div>
+            <div class="stat-value" id="liveServerValue">—</div>
+            <div class="stat-foot" id="liveServerFoot">—</div>
+          </div>
+        </section>
+
+        <section class="live-row">
+          <div class="card chart-card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">延迟时间线</div>
+                <div class="card-sub">网关 / 公网参照 / 中转节点 · 每秒采样</div>
+              </div>
+              <div class="right legend">
+                <span><i style="background:#2E8B57"></i>网关</span>
+                <span><i style="background:#5B8DBF"></i>公网参照</span>
+                <span><i style="background:#C08A3E"></i>中转节点</span>
+                <span><i class="dash"></i>手动标记</span>
+              </div>
+            </div>
+            <div class="chart-body" id="liveChart"></div>
+          </div>
+
+          <div class="side-stack">
+            <div class="card event-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">掉线事件</div>
+                  <div class="card-sub">游戏内观察 + 服务端日志</div>
+                </div>
+                <div class="right"><span class="pill pill-red" id="liveEventCount">0 次</span></div>
+              </div>
+              <div class="event-list" id="liveEventList"></div>
+              <div class="event-empty" id="liveEventNote">还没有事件；掉线时点上方按钮标记时刻。</div>
+            </div>
+
+            <div class="card log-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">服务端日志</div>
+                  <div class="card-sub">latest.log · 实时读取</div>
+                </div>
+                <div class="right"><span class="pill pill-gray" id="liveLogPill">等待</span></div>
+              </div>
+              <div class="log-view" id="liveLogView"></div>
+              <div class="log-foot" id="liveLogFoot">已监听关键字：Timed out / Can't keep up / Connection reset</div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ============================== REPORT ============================== -->
+      <section class="screen" id="screen-report">
+        <header class="page-head">
+          <div>
+            <div class="page-title">对比报告</div>
+            <div class="page-sub" id="reportSub">等待测量报告</div>
+          </div>
+          <div class="head-actions">
+            <span class="pill pill-amber" id="reportMergePill"><span class="status-dot amber"></span>等待对方报告</span>
+            <button class="btn btn-ghost" data-action="import"><svg class="icon"><use href="#i-download"/></svg>导入对方报告</button>
+            <button class="btn btn-ghost" data-action="export"><svg class="icon"><use href="#i-download"/></svg>导出报告</button>
+            <button class="btn btn-primary" data-action="goAdvice"><svg class="icon"><use href="#i-bulb"/></svg>查看建议</button>
+          </div>
+        </header>
+        <div class="empty-card" id="reportEmpty">
+          <svg class="icon"><use href="#i-report"/></svg>
+          <div class="empty-title">还没有可用的报告</div>
+          <div class="empty-text" id="reportEmptyText">先把本机测量跑完，再导入对方的报告。双方使用同一个测试码，报告会自动叠加到同一条时间轴。</div>
+        </div>
+        <div class="report-content hidden" id="reportContent">
+          <section class="verdict">
+            <div class="verdict-main">
+              <div class="verdict-kicker" id="reportKicker">当前状态</div>
+              <div class="verdict-title"><span id="reportVerdictTitle">等待对方报告</span><span class="pill pill-amber" id="reportConfidence" style="display:none"></span></div>
+              <div class="verdict-sub" id="reportSummary"></div>
+            </div>
+            <div class="verdict-meta">
+              <div class="big" id="reportWindow">—</div>
+              <div class="small" id="reportWindowSub">—</div>
+            </div>
+          </section>
+
+          <section class="evidence-row" id="reportEvidence"></section>
+
+          <section class="report-row">
+            <div class="card chart-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">丢包率 · 同一时间轴</div>
+                  <div class="card-sub">每条曲线为近 10 个样本的滑动丢包率 · 红框为判定窗口</div>
+                </div>
+                <div class="right">
+                  <div class="legend">
+                    <span><i class="line" style="background:#5B8DBF;height:3px;width:13px"></i>主机 → 节点</span>
+                    <span><i style="background:#D96960;height:8px;width:8px"></i>朋友 → 节点</span>
+                    <span><i style="background:#FBECEA;border:1px solid #F0C5C0;height:8px;width:8px"></i>判定窗口</span>
+                  </div>
+                  <span class="pill pill-gray">10 样本滑动</span>
+                </div>
+              </div>
+              <div class="chart-body" id="reportChart"></div>
+              <div class="chart-caption" id="reportChartCaption"></div>
+            </div>
+
+            <div class="card basis-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">判定依据</div>
+                  <div class="card-sub">自动汇总 · 证据保留原始时间戳</div>
+                </div>
+                <div class="right"><span class="pill pill-outline" id="reportBasisTag">双端</span></div>
+              </div>
+              <div class="basis-list" id="reportReasons"></div>
+              <div class="basis-note" id="reportRuleNote" style="margin-top:14px;background:#fff;border-style:dashed"></div>
+              <div class="basis-note" id="reportWhyNote" style="margin-top:10px;background:#fff;border-style:dashed;display:none"></div>
+              <div class="basis-note" id="reportUnresolved"></div>
+              <div class="basis-actions">
+                <button class="btn btn-soft btn-sm" data-action="copyVerdict"><svg class="icon"><use href="#i-copy"/></svg>复制结论给朋友</button>
+                <button class="btn btn-ghost btn-sm" data-action="retest"><svg class="icon"><use href="#i-refresh"/></svg>重新测试</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ============================== ADVICE ============================== -->
+      <section class="screen" id="screen-advice">
+        <header class="page-head">
+          <div>
+            <div class="page-title">建议清单</div>
+            <div class="page-sub" id="adviceSub">判定后按成本从低到高给出可执行建议</div>
+          </div>
+          <div class="head-actions">
+            <span class="pill pill-amber" id="adviceVerdictPill"><span class="status-dot amber"></span>尚未判定</span>
+            <button class="btn btn-ghost" data-action="goReport"><svg class="icon"><use href="#i-report"/></svg>查看报告</button>
+          </div>
+        </header>
+        <div class="empty-card" id="adviceEmpty">
+          <svg class="icon"><use href="#i-bulb"/></svg>
+          <div class="empty-title">还没有建议</div>
+          <div class="empty-text">先完成一次测量并合并双方报告，这里会按判定结果给出按成本排序的建议。</div>
+        </div>
+        <section class="advice-row hidden" id="adviceContent">
+          <div class="advice-col">
+            <div id="adviceSections"></div>
+            <div class="card card-pad" style="flex:none;margin-top:14px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="card-title">怎样算修好了</div>
+                <span class="pill pill-gray" style="margin-left:auto">改前 vs 改后</span>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap">
+                <span class="chip">丢包 &lt; 2%</span>
+                <span class="chip">延迟抖动下降</span>
+                <span class="chip">掉线窗口内无连续超时</span>
+              </div>
+              <div class="card-sub" style="margin-top:8px">用同一测试码再测一轮；程序会自动把两份报告并排对比。</div>
+            </div>
+          </div>
+
+          <div class="card share-card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">给朋友的清单</div>
+                <div class="card-sub">中性措辞 · 可直接转发</div>
+              </div>
+              <div class="right"><span class="pill pill-blue">可直接转发</span></div>
+            </div>
+            <div class="share-box" id="shareText">—</div>
+            <div class="share-note"><svg class="icon"><use href="#i-lock"/></svg>清单不含你的 IP、节点地址或原始报告；措辞已按中性表述生成。</div>
+            <div class="basis-note" id="adviceBasis" style="margin-top:12px"></div>
+            <div class="basis-note" id="adviceWhatNext" style="margin-top:12px;background:#fff;border-style:dashed"></div>
+            <div class="basis-note" id="adviceChange" style="margin-top:12px;background:#fff;border-style:dashed"></div>
+            <div class="share-footer">
+              <div class="divider"></div>
+              <div class="retest-box"><b>改完再测</b><br>双方用新测试码再测一轮，报告会标出「改前 / 改后」。</div>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="btn btn-primary" style="flex:1" data-action="copyShare"><svg class="icon"><use href="#i-copy"/></svg>复制清单</button>
+                <button class="btn btn-soft" style="flex:1" id="btnNewSession" data-action="newSession"><svg class="icon"><use href="#i-refresh"/></svg>生成新测试码</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ============================== HISTORY ============================== -->
+      <section class="screen" id="screen-history">
+        <header class="page-head">
+          <div>
+            <div class="page-title">历史记录</div>
+            <div class="page-sub">已保存在本机的报告 · 最近 60 份</div>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-ghost" data-action="refreshHistory"><svg class="icon"><use href="#i-refresh"/></svg>刷新</button>
+          </div>
+        </header>
+        <div class="history-list" id="historyList"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<input type="file" id="importFile" accept="application/json,.json" class="hidden">
+
+<div class="modal-backdrop" id="modalManual">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="card-title">手动修正与设置</div>
+        <div class="card-sub">自动识别不到时使用。保存后会清空当前会话 / 已生成的测试码。</div>
+      </div>
+      <div class="right"><button class="modal-close" data-action="closeModal">×</button></div>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="mfNodeHost">中转节点地址</label>
+          <input class="input mono" id="mfNodeHost" placeholder="frp 的 serverAddr，或穿透平台的节点域名">
+        </div>
+        <div class="field">
+          <label for="mfRemotePort">远程端口</label>
+          <input class="input mono" id="mfRemotePort" type="number" min="1" max="65535">
+        </div>
+        <div class="field">
+          <label for="mfLocalPort">本地端口</label>
+          <input class="input mono" id="mfLocalPort" type="number" min="1" max="65535">
+        </div>
+        <div class="field">
+          <label for="mfPublicRef">公网参照</label>
+          <input class="input mono" id="mfPublicRef" placeholder="223.5.5.5">
+        </div>
+        <div class="field">
+          <label for="mfDuration">测试时长（秒）</label>
+          <input class="input mono" id="mfDuration" type="number" min="5" max="7200">
+          <div class="hint">300 秒 = 5 分钟；也可以手动提前结束。</div>
+        </div>
+        <div class="field">
+          <label for="mfUploadLimit">宽带上行（Mbps，可选）</label>
+          <input class="input mono" id="mfUploadLimit" type="number" min="0" step="0.1" placeholder="填写后用于判断上传占用">
+        </div>
+        <div class="field full">
+          <label for="mfLogPath">服务端日志路径（可选）</label>
+          <input class="input mono" id="mfLogPath" placeholder="例如 D:\\mc-server\\logs\\latest.log；留空则自动识别">
+          <div class="hint">用于读取 Can't keep up / Timed out 等关键字。不会上传日志内容。</div>
+        </div>
+      </div>
+      <div class="modal-note">节点地址和远程端口决定朋友连哪里；本地端口是 Minecraft 服务端在本机的端口。填好后建议先点一次“重新识别”或保存并生成新的测试码。</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-action="closeModal">取消</button>
+      <button class="btn btn-primary" data-action="saveManual">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalHelp">
+  <div class="modal" style="width:600px">
+    <div class="modal-head">
+      <div>
+        <div class="card-title">帮助与说明</div>
+        <div class="card-sub">怎么用这个工具看掉线到底是谁的问题</div>
+      </div>
+      <div class="right"><button class="modal-close" data-action="closeModal">×</button></div>
+    </div>
+    <div class="modal-body help-text">
+      <b>1. 先确认角色</b><br>
+      开服的一方选“我是主机”，进服的一方选“我是朋友”。两边都运行同一份程序。<br>
+      <b>2. 主机生成测试码</b><br>
+      主机点“生成测试码”，把测试码发给朋友；朋友粘贴后点“开始测量”。两边尽量同时开始。<br>
+      <b>3. 掉线时标记</b><br>
+      游戏里掉线时点“标记掉线时刻”。程序也会读取服务端日志里的 Timed out / Can't keep up。<br>
+      <b>4. 合并报告</b><br>
+      一方结束后导出报告，发给对方；对方点“导入对方报告”，程序会把两条时间轴叠起来。<br>
+      <b>5. 看结论</b><br>
+      判定会归到：主机本地网络 / 朋友本地网络 / 主机到节点 / 朋友到节点 / 节点 / 主机服务端 / 上传带宽。每个结论都给出证据和“未排除”的可能。
+      <ul class="help-list">
+        <li>本工具只做测量，不会修改你的系统、防火墙、路由器或游戏设置。</li>
+        <li>数据只保存在本机；测试码只包含节点地址、端口和测量参数。</li>
+        <li>建议先从“零成本”的换热点、插网线、关后台下载试起，改完再测一轮。</li>
+      </ul>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" data-action="closeModal">知道了</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<script src="app.js"></script>
+</body>
+</html>
