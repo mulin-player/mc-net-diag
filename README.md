@@ -1,5 +1,10 @@
 # 联机诊断（mc-net-diag）
 
+[![test](https://github.com/mulin-player/mc-net-diag/actions/workflows/test.yml/badge.svg)](https://github.com/mulin-player/mc-net-diag/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+GitHub：https://github.com/mulin-player/mc-net-diag
+
 > Minecraft 异地联机掉线时，判断问题在主机、朋友，还是中转节点。
 
 用内网穿透和朋友玩 Minecraft 时，掉线很常见，但很难说清是“主机的问题”、
@@ -48,7 +53,7 @@
 
 ### 下载 exe（给朋友最省事）
 
-1. 从 GitHub Releases 下载最新的 `联机诊断.exe`，双击运行。
+1. 从 [GitHub Releases](https://github.com/mulin-player/mc-net-diag/releases) 下载最新的 `联机诊断.exe`，双击运行。
 2. 浏览器会自动打开界面（只监听本机 127.0.0.1）。
 3. 关掉浏览器标签页不会退出服务；关闭命令行窗口，或点界面右上角的 **×**，退出本地服务。
 
